@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyHub — Manajemen Pembelajaran</title>
+
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Remix Icons CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== NOTIFIKASI TOAST ========== -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- ========== OVERLAY (mobile sidebar) ========== -->
+  <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+  <!-- ========== WRAPPER UTAMA ========== -->
+  <div class="app-wrapper">
+
+    <!-- ===== SIDEBAR NAVIGASI ===== -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Logo -->
+      <div class="sidebar-logo">
+        <span class="logo-icon"><i class="ri-graduation-cap-fill"></i></span>
+        <span class="logo-text">StudyHub</span>
+      </div>
+
+      <!-- Menu Navigasi -->
+      <nav class="sidebar-nav">
+        <p class="nav-label">Menu Utama</p>
+        <ul>
+          <li>
+            <a href="#" class="nav-link active" data-page="dashboard" onclick="navigateTo('dashboard')">
+              <i class="ri-dashboard-3-line"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-page="tugas" onclick="navigateTo('tugas')">
+              <i class="ri-task-line"></i>
+              <span>Tugas</span>
+              <!-- Badge jumlah tugas aktif -->
+              <span class="badge" id="badge-tugas">0</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-page="jadwal" onclick="navigateTo('jadwal')">
+              <i class="ri-calendar-schedule-line"></i>
+              <span>Jadwal</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-page="materi" onclick="navigateTo('materi')">
+              <i class="ri-book-open-line"></i>
+              <span>Materi</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Tombol Dark Mode di bawah sidebar -->
+      <div class="sidebar-footer">
+        <button class="btn-darkmode" id="btn-darkmode" onclick="toggleDarkMode()">
+          <i class="ri-moon-line" id="icon-darkmode"></i>
+          <span id="label-darkmode">Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+    <!-- ===== AKHIR SIDEBAR ===== -->
+
+    <!-- ===== AREA KONTEN UTAMA ===== -->
+    <div class="main-area">
+
+      <!-- HEADER -->
+      <header class="app-header">
+        <!-- Tombol burger untuk mobile -->
+        <button class="btn-burger" onclick="openSidebar()" aria-label="Buka sidebar">
+          <i class="ri-menu-line"></i>
+        </button>
+
+        <!-- Judul halaman aktif -->
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+
+        <!-- Kanan header: dark mode toggle (desktop) -->
+        <div class="header-right">
+          <button class="btn-darkmode-header" id="btn-darkmode-header" onclick="toggleDarkMode()">
+            <i class="ri-moon-line" id="icon-darkmode-header"></i>
+          </button>
+          <div class="user-avatar">
+            <i class="ri-user-smile-line"></i>
+          </div>
+        </div>
+      </header>
+      <!-- AKHIR HEADER -->
+
+      <!-- ======================================================
+           HALAMAN: DASHBOARD
+           ====================================================== -->
+      <main class="page-content" id="page-dashboard">
+
+        <!-- Sambutan + Jam realtime -->
+        <section class="welcome-section">
+          <div class="welcome-text">
+            <h2>Selamat Belajar! 👋</h2>
+            <p>Pantau progres dan jadwalmu hari ini.</p>
+          </div>
+          <div class="realtime-clock">
+            <div class="clock-time" id="clock-time">00:00:00</div>
+            <div class="clock-date" id="clock-date">Senin, 1 Januari 2025</div>
+          </div>
+        </section>
+
+        <!-- Kartu Statistik -->
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="ri-task-line"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-tugas">0</span>
+              <span class="stat-label">Total Tugas</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="ri-checkbox-circle-line"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-tugas-selesai">0</span>
+              <span class="stat-label">Tugas Selesai</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon yellow"><i class="ri-time-line"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-tugas-pending">0</span>
+              <span class="stat-label">Belum Selesai</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="ri-book-2-line"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-materi">0</span>
+              <span class="stat-label">Total Materi</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dua kolom: Tugas Mendatang + Jadwal Hari Ini -->
+        <section class="dashboard-cols">
+          <!-- Tugas mendatang -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3><i class="ri-task-line"></i> Tugas Mendatang</h3>
+              <a href="#" onclick="navigateTo('tugas')" class="see-all">Lihat Semua</a>
+            </div>
+            <ul class="dash-list" id="dash-tugas-list">
+              <li class="empty-state"><i class="ri-inbox-line"></i> Belum ada tugas</li>
+            </ul>
+          </div>
+
+          <!-- Jadwal hari ini -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3><i class="ri-calendar-line"></i> Jadwal Hari Ini</h3>
+              <a href="#" onclick="navigateTo('jadwal')" class="see-all">Lihat Semua</a>
+            </div>
+            <ul class="dash-list" id="dash-jadwal-list">
+              <li class="empty-state"><i class="ri-calendar-close-line"></i> Tidak ada jadwal hari ini</li>
+            </ul>
+          </div>
+        </section>
+
+      </main>
+      <!-- AKHIR DASHBOARD -->
+
+      <!-- ======================================================
+           HALAMAN: TUGAS
+           ====================================================== -->
+      <main class="page-content hidden" id="page-tugas">
+
+        <div class="section-header">
+          <h2>Daftar Tugas</h2>
+          <button class="btn-primary" onclick="openModal('modal-tugas')">
+            <i class="ri-add-line"></i> Tambah Tugas
+          </button>
+        </div>
+
+        <!-- Filter tugas -->
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="semua" onclick="filterTugas('semua', this)">Semua</button>
+          <button class="filter-btn" data-filter="aktif" onclick="filterTugas('aktif', this)">Belum Selesai</button>
+          <button class="filter-btn" data-filter="selesai" onclick="filterTugas('selesai', this)">Selesai</button>
+        </div>
+
+        <!-- Daftar tugas -->
+        <div class="tugas-list" id="tugas-list"></div>
+
+      </main>
+      <!-- AKHIR TUGAS -->
+
+      <!-- ======================================================
+           HALAMAN: JADWAL
+           ====================================================== -->
+      <main class="page-content hidden" id="page-jadwal">
+
+        <div class="section-header">
+          <h2>Jadwal Pelajaran</h2>
+          <button class="btn-primary" onclick="openModal('modal-jadwal')">
+            <i class="ri-add-line"></i> Tambah Jadwal
+          </button>
+        </div>
+
+        <!-- Tabel jadwal -->
+        <div class="table-wrapper">
+          <table class="jadwal-table" id="jadwal-table">
+            <thead>
+              <tr>
+                <th>Hari</th>
+                <th>Jam</th>
+                <th>Mata Pelajaran</th>
+                <th>Guru</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="jadwal-tbody">
+              <!-- Diisi JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+      </main>
+      <!-- AKHIR JADWAL -->
+
+      <!-- ======================================================
+           HALAMAN: MATERI
+           ====================================================== -->
+      <main class="page-content hidden" id="page-materi">
+
+        <div class="section-header">
+          <h2>Materi Pembelajaran</h2>
+          <button class="btn-primary" onclick="openModal('modal-materi')">
+            <i class="ri-add-line"></i> Tambah Materi
+          </button>
+        </div>
+
+        <!-- Search materi -->
+        <div class="search-bar">
+          <i class="ri-search-line"></i>
+          <input type="text" id="search-materi" placeholder="Cari materi..." oninput="searchMateri()" />
+        </div>
+
+        <!-- Grid materi -->
+        <div class="materi-grid" id="materi-grid"></div>
+
+      </main>
+      <!-- AKHIR MATERI -->
+
+    </div>
+    <!-- AKHIR MAIN AREA -->
+  </div>
+  <!-- AKHIR APP WRAPPER -->
+
+
+  <!-- ======================================================
+       MODAL: TAMBAH TUGAS
+       ====================================================== -->
+  <div class="modal-backdrop hidden" id="modal-tugas">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="ri-task-line"></i> Tambah Tugas Baru</h3>
+        <button class="modal-close" onclick="closeModal('modal-tugas')"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nama Tugas <span class="required">*</span></label>
+          <input type="text" id="input-tugas-nama" placeholder="Contoh: Mengerjakan soal matematika" />
+        </div>
+        <div class="form-group">
+          <label>Mata Pelajaran</label>
+          <input type="text" id="input-tugas-mapel" placeholder="Contoh: Matematika" />
+        </div>
+        <div class="form-group">
+          <label>Deadline <span class="required">*</span></label>
+          <input type="date" id="input-tugas-deadline" />
+        </div>
+        <div class="form-group">
+          <label>Catatan</label>
+          <textarea id="input-tugas-catatan" placeholder="Tambahkan catatan..." rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeModal('modal-tugas')">Batal</button>
+        <button class="btn-primary" onclick="tambahTugas()">
+          <i class="ri-save-line"></i> Simpan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       MODAL: TAMBAH JADWAL
+       ====================================================== -->
+  <div class="modal-backdrop hidden" id="modal-jadwal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="ri-calendar-line"></i> Tambah Jadwal Baru</h3>
+        <button class="modal-close" onclick="closeModal('modal-jadwal')"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Hari <span class="required">*</span></label>
+          <select id="input-jadwal-hari">
+            <option value="">-- Pilih Hari --</option>
+            <option>Senin</option>
+            <option>Selasa</option>
+            <option>Rabu</option>
+            <option>Kamis</option>
+            <option>Jumat</option>
+            <option>Sabtu</option>
+            <option>Minggu</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Jam Mulai <span class="required">*</span></label>
+            <input type="time" id="input-jadwal-jam-mulai" />
+          </div>
+          <div class="form-group">
+            <label>Jam Selesai</label>
+            <input type="time" id="input-jadwal-jam-selesai" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Mata Pelajaran <span class="required">*</span></label>
+          <input type="text" id="input-jadwal-mapel" placeholder="Contoh: Matematika" />
+        </div>
+        <div class="form-group">
+          <label>Nama Guru</label>
+          <input type="text" id="input-jadwal-guru" placeholder="Contoh: Bu Sari" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeModal('modal-jadwal')">Batal</button>
+        <button class="btn-primary" onclick="tambahJadwal()">
+          <i class="ri-save-line"></i> Simpan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       MODAL: TAMBAH MATERI
+       ====================================================== -->
+  <div class="modal-backdrop hidden" id="modal-materi">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="ri-book-open-line"></i> Tambah Materi Baru</h3>
+        <button class="modal-close" onclick="closeModal('modal-materi')"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Judul Materi <span class="required">*</span></label>
+          <input type="text" id="input-materi-judul" placeholder="Contoh: Aljabar Linear" />
+        </div>
+        <div class="form-group">
+          <label>Kategori <span class="required">*</span></label>
+          <input type="text" id="input-materi-kategori" placeholder="Contoh: Matematika, Fisika, dll." list="kategori-list" />
+          <datalist id="kategori-list">
+            <option value="Matematika" />
+            <option value="Fisika" />
+            <option value="Kimia" />
+            <option value="Biologi" />
+            <option value="Bahasa Indonesia" />
+            <option value="Bahasa Inggris" />
+            <option value="Sejarah" />
+            <option value="Geografi" />
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label>Link / URL Materi</label>
+          <input type="url" id="input-materi-link" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>Catatan / Deskripsi</label>
+          <textarea id="input-materi-catatan" placeholder="Tuliskan catatan singkat tentang materi ini..." rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeModal('modal-materi')">Batal</button>
+        <button class="btn-primary" onclick="tambahMateri()">
+          <i class="ri-save-line"></i> Simpan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script utama -->
+  <script src="script.js"></script>
+</body>
+</html>
